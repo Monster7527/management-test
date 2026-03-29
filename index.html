@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Test Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6fdc;
+            --primary-dark: #3a5fc7;
+            --secondary: #f8f9fa;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .test-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .test-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .timer {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .timer i {
+            margin-right: 8px;
+        }
+        
+        .question-counter {
+            font-weight: 500;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+            border-color: var(--primary);
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 3px;
+        }
+        
+        .option.selected {
+            background-color: #e7f0ff;
+            border-color: var(--primary);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .result-container h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary) 0%, var(--primary) var(--score-percent), #e9ecef var(--score-percent), #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px auto;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: "";
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: white;
+        }
+        
+        .score-text {
+            position: relative;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .result-details {
+            margin: 30px 0;
+            font-size: 1.1rem;
+        }
+        
+        .result-details p {
+            margin-bottom: 10px;
+        }
+        
+        .answers-container {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .answer-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        
+        .answer-question {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        
+        .answer-option {
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+        
+        .correct-answer {
+            background-color: #d4edda;
+            color: #155724;
+            font-weight: 500;
+        }
+        
+        .incorrect-answer {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .user-answer {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .start-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .start-container h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .start-container p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .test-container {
+                padding: 20px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Management Test Platform</h1>
+            <p>Rajarambapu Institute of Technology, Rajaramnagar</p>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="test-container">
+            <!-- Start Screen -->
+            <div id="startScreen" class="start-container">
+                <h2>Management Test</h2>
+                <p>This test covers topics from Management Practices, Marketing Management, and Supply Chain & HR Management. Each question carries one mark.</p>
+                
+                <div class="instructions">
+                    <h3>Instructions:</h3>
+                    <ul>
+                        <li>There are 40 multiple-choice questions in this test.</li>
+                        <li>Each question has four options (a, b, c, d).</li>
+                        <li>Select the most appropriate answer for each question.</li>
+                        <li>You can navigate between questions using the "Previous" and "Next" buttons.</li>
+                        <li>Click "Submit Test" when you're done to see your results.</li>
+                        <li>After viewing your results, you can check the correct answers.</li>
+                    </ul>
+                </div>
+                
+                <button id="startBtn" class="btn btn-primary" style="font-size: 1.2rem; padding: 12px 30px;">
+                    Start Test
+                </button>
+            </div>
+            
+            <!-- Test Screen -->
+            <div id="testScreen" style="display: none;">
+                <div class="test-info">
+                    <div class="question-counter">
+                        Question <span id="currentQuestion">1</span> of <span id="totalQuestions">40</span>
+                    </div>
+                    <div class="timer">
+                        <i class="far fa-clock"></i>
+                        <span id="timer">00:00</span>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div id="progress" class="progress"></div>
+                    </div>
+                </div>
+                
+                <div class="question-container">
+                    <div id="questionText" class="question"></div>
+                    <div id="optionsContainer" class="options"></div>
+                </div>
+                
+                <div class="navigation">
+                    <button id="prevBtn" class="btn btn-primary" disabled>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button id="nextBtn" class="btn btn-primary">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <button id="submitBtn" class="btn btn-success" style="display: none;">
+                        Submit Test
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Result Screen -->
+            <div id="resultScreen" class="result-container">
+                <h2>Test Result</h2>
+                
+                <div class="score-circle" style="--score-percent: 0%;">
+                    <div class="score-text" id="scoreText">0%</div>
+                </div>
+                
+                <div class="result-details">
+                    <p><strong>Total Questions:</strong> <span id="totalQuestionsResult">40</span></p>
+                    <p><strong>Correct Answers:</strong> <span id="correctAnswers">0</span></p>
+                    <p><strong>Wrong Answers:</strong> <span id="wrongAnswers">0</span></p>
+                    <p><strong>Time Taken:</strong> <span id="timeTaken">00:00</span></p>
+                </div>
+                
+                <button id="showAnswersBtn" class="btn btn-info">
+                    <i class="fas fa-check-circle"></i> Show Correct Answers
+                </button>
+                
+                <button id="retakeBtn" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Retake Test
+                </button>
+                
+                <div id="answersContainer" class="answers-container">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);">Correct Answers</h3>
+                    <div id="answersList"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>&copy; 2023 Rajarambapu Institute of Technology, Rajaramnagar. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Question Bank
+        const questions = [
+            {
+                question: "The main purpose of a Quality Circle is to",
+                options: ["Solve workplace problems through teamwork", "Conduct financial audits", "Replace management", "Supervise marketing activities."],
+                correct: 0
+            },
+            {
+                question: "Quality Circles operate on the principle of",
+                options: ["Hierarchical control", "Employee participation and empowerment", "Autocratic leadership", "External consultancy"],
+                correct: 1
+            },
+            {
+                question: "The concept of Quality Circles originated in",
+                options: ["USA", "Japan", "Germany", "India"],
+                correct: 1
+            },
+            {
+                question: "The founder of the Quality Circle concept is",
+                options: ["Kaoru Ishikawa", "W. Edwards Deming", "Joseph Juran", "F. W. Taylor"],
+                correct: 0
+            },
+            {
+                question: "A typical Quality Circle includes",
+                options: ["5-10 members from the same department", "Only managers", "Outsiders and consultants", "Directors and shareholders"],
+                correct: 0
+            },
+            {
+                question: "Quality Circles aim at",
+                options: ["Developing creativity and problem-solving skills", "Punishing poor performers", "Cutting salaries", "Reducing communication"],
+                correct: 0
+            },
+            {
+                question: "The main outcome of a Quality Circle meeting is",
+                options: ["New rules", "Suggestions for improvement", "Promotions", "Financial reports"],
+                correct: 1
+            },
+            {
+                question: "Which of these tools is often used in Quality Circles?",
+                options: ["Fishbone diagram", "Balance sheet", "SWOT matrix only", "Ledger book"],
+                correct: 0
+            },
+            {
+                question: "Quality Circles were first introduced in India at",
+                options: ["BHEL", "Tata Steel", "Indian Railways", "Hindustan Motors"],
+                correct: 0
+            },
+            {
+                question: "The ultimate benefit of Quality Circles is",
+                options: ["Improved quality and productivity", "Higher bureaucracy", "Increased absenteeism", "Less employee involvement"],
+                correct: 0
+            },
+            {
+                question: "Quality Circles promote which management approach?",
+                options: ["Bottom-up", "Top-down", "Centralized", "Bureaucratic"],
+                correct: 0
+            },
+            {
+                question: "The term Kaizen means",
+                options: ["Continuous improvement", "Sudden innovation", "Large-scale change", "Temporary solution"],
+                correct: 0
+            },
+            {
+                question: "Kaizen is a concept developed in",
+                options: ["China", "Japan", "USA", "France"],
+                correct: 1
+            },
+            {
+                question: "The philosophy of Kaizen emphasizes",
+                options: ["Small improvements made regularly", "Major one-time reforms", "Only technology upgrades", "Top management control"],
+                correct: 0
+            },
+            {
+                question: "Which statement is TRUE about Kaizen?",
+                options: ["It depends only on expensive equipment", "It requires employee involvement at all levels", "It ignores small changes", "It is used only in manufacturing"],
+                correct: 1
+            },
+            {
+                question: "The main goal of Kaizen is to",
+                options: ["Maintain current standards", "Achieve continuous betterment", "Increase cost", "Focus on individuals only"],
+                correct: 1
+            },
+            {
+                question: "Which Japanese management practice is closely related to Kaizen?",
+                options: ["Just-in-Time (JIT)", "Benchmarking", "Outsourcing", "Downsizing"],
+                correct: 0
+            },
+            {
+                question: "Which of the following is NOT a principle of Kaizen?",
+                options: ["Involve everyone", "Think improvement every day", "Blame employees for mistakes", "Eliminate waste"],
+                correct: 2
+            },
+            {
+                question: "The PDCA cycle (Plan-Do-Check-Act) is associated with",
+                options: ["Kaizen", "TQM", "Six Sigma", "Both A and B"],
+                correct: 3
+            },
+            {
+                question: "Six Sigma aims to",
+                options: ["Reduce defects and variation", "Increase wastage", "Limit employee participation", "Focus on hierarchy"],
+                correct: 0
+            },
+            {
+                question: "Six Sigma was developed by",
+                options: ["Motorola", "Toyota", "General Electric", "Ford"],
+                correct: 0
+            },
+            {
+                question: "The statistical goal of Six Sigma is",
+                options: ["3.4 defects per million opportunities", "100 defects per million", "99% accuracy", "Zero defects"],
+                correct: 0
+            },
+            {
+                question: "The term \"Sigma\" represents",
+                options: ["Standard deviation", "Mean value", "Frequency", "Total quality"],
+                correct: 0
+            },
+            {
+                question: "Six Sigma focuses on",
+                options: ["Data-driven decision-making", "Guesswork", "Top-level authority only", "Financial auditing"],
+                correct: 0
+            },
+            {
+                question: "In Six Sigma, Green Belts are",
+                options: ["Employees trained to support improvement projects", "Senior executives", "Accountants", "Temporary workers"],
+                correct: 0
+            },
+            {
+                question: "Black Belts in Six Sigma are",
+                options: ["Team leaders and experts who mentor others", "New interns", "Managers of HR department", "Outsiders"],
+                correct: 0
+            },
+            {
+                question: "The main focus of Six Sigma is",
+                options: ["Customer satisfaction through defect prevention", "Product advertising", "Financial reporting", "Staff reduction"],
+                correct: 0
+            },
+            {
+                question: "The ultimate goal of Six Sigma is to achieve",
+                options: ["99.99966% accuracy", "80% efficiency", "Average quality", "Maximum supervision"],
+                correct: 0
+            },
+            {
+                question: "TQM stands for",
+                options: ["Total Quality Management", "Technical Quality Measurement", "Team Quality Monitoring", "Total Quantity Management"],
+                correct: 0
+            },
+            {
+                question: "The key objective of TQM is",
+                options: ["Continuous improvement and customer satisfaction", "Cost cutting only", "Bureaucratic control", "Quick profit"],
+                correct: 0
+            },
+            {
+                question: "The foundation of TQM lies in",
+                options: ["Quality at every stage", "Inspection only", "Blaming workers", "Reducing production"],
+                correct: 0
+            },
+            {
+                question: "TQM requires participation of",
+                options: ["All employees", "Only managers", "Only production staff", "External consultants"],
+                correct: 0
+            },
+            {
+                question: "The famous 14 points of quality management were proposed by",
+                options: ["W. Edwards Deming", "Joseph Juran", "Kaoru Ishikawa", "Philip Crosby"],
+                correct: 0
+            },
+            {
+                question: "\"Fitness for use\" definition of quality was given by",
+                options: ["Juran", "Deming", "Taylor", "Crosby"],
+                correct: 0
+            },
+            {
+                question: "The \"Zero Defect\" concept was given by",
+                options: ["Philip Crosby", "Ishikawa", "Juran", "Deming"],
+                correct: 0
+            },
+            {
+                question: "TQM promotes",
+                options: ["Customer-driven organization", "Profit-driven only", "Technology-driven only", "Manager-driven"],
+                correct: 0
+            },
+            {
+                question: "TQM emphasizes the use of",
+                options: ["Quality tools like Pareto chart, Histogram, Check Sheet", "Financial tools", "Advertising campaigns", "Stock analysis"],
+                correct: 0
+            },
+            {
+                question: "Which of the following is NOT an element of TQM?",
+                options: ["Continuous improvement", "Employee participation", "Customer focus", "Rigid hierarchy"],
+                correct: 3
+            },
+            {
+                question: "The main purpose of 5S is to",
+                options: ["Increase sales", "Organize the workplace and improve efficiency", "Hire more workers", "Reduce salaries"],
+                correct: 1
+            },
+            {
+                question: "5S originated in which country?",
+                options: ["China", "USA", "Japan", "Germany"],
+                correct: 2
+            },
+            {
+                question: "In 5S, \"Seiri\" stands for",
+                options: ["Set in order", "Sort-remove unnecessary items", "Shine- clean the area", "Sustain- maintain standards"],
+                correct: 1
+            },
+            {
+                question: "\"Seiso\" refers to",
+                options: ["Keeping the workplace neat and clean", "Sorting out materials", "Labeling items", "Conducting audits"],
+                correct: 0
+            },
+            {
+                question: "The main benefit of 5S is",
+                options: ["Lower product quality", "Clean, safe and efficient workplace", "Increased paperwork", "Less teamwork"],
+                correct: 1
+            },
+            {
+                question: "The goal of \"Set in Order\" is to",
+                options: ["Arrange items so they are easy to find and return", "Store everything randomly", "Remove all tools from the area", "Paint the walls"],
+                correct: 0
+            },
+            {
+                question: "The word \"Kanban\" is derived from which language?",
+                options: ["English", "Japanese", "Chinese", "Korean"],
+                correct: 1
+            },
+            {
+                question: "The meaning of \"Kanban\" is",
+                options: ["Visual signal or card", "Machine maintenance", "Work scheduling software", "Raw material storage"],
+                correct: 0
+            },
+            {
+                question: "The Kanban system was first developed by",
+                options: ["Motorola", "Toyota Motor Corporation", "Ford Motor Company", "General Electric"],
+                correct: 1
+            },
+            {
+                question: "The main purpose of a Kanban System is to",
+                options: ["Increase inventory levels", "Control production and material flow visually", "Increase paperwork", "Delay production"],
+                correct: 1
+            },
+            {
+                question: "TPM stands for",
+                options: ["Total Product Maintenance", "Total Productive Maintenance", "Total Process Management", "Total Preventive Management"],
+                correct: 1
+            },
+            {
+                question: "The main objective of TPM is to",
+                options: ["Increase machine breakdowns", "Maximize equipment efficiency and eliminate losses", "Increase supervision", "Reduce operator involvement"],
+                correct: 1
+            },
+            {
+                question: "Marketing Management mainly involves",
+                options: ["Only selling products", "Planning, organizing, directing and controlling marketing activities", "Managing only finance and production", "Delivering services without promotion"],
+                correct: 1
+            },
+            {
+                question: "The main aim of marketing management is to",
+                options: ["Increase costs", "Satisfy customer needs and achieve business goals", "Produce as much as possible without demand", "Focus only on pricing"],
+                correct: 1
+            },
+            {
+                question: "Who defined marketing management as \"the process of planning and executing the conception, pricing, promotion and distribution of ideas, goods and services\"?",
+                options: ["Peter Drucker", "Philip Kotler", "Henry Fayol", "F.W. Taylor"],
+                correct: 1
+            },
+            {
+                question: "According to Stanton, marketing management involves",
+                options: ["Only advertising and sales", "Planning, organizing, directing and controlling exchange activities", "Financial decision-making", "Human resource management"],
+                correct: 1
+            },
+            {
+                question: "Marketing management connects the company with",
+                options: ["The government", "The suppliers", "The customers", "The employees only"],
+                correct: 2
+            },
+            {
+                question: "Marketing management focuses on building",
+                options: ["Machinery", "Strong customer relationships", "Employee unions", "Government ties"],
+                correct: 1
+            },
+            {
+                question: "In simple terms, marketing management means",
+                options: ["Managing only advertisements", "Managing all marketing activities for business success", "Controlling employee attendance", "Creating only product designs"],
+                correct: 1
+            },
+            {
+                question: "The heart of business success, according to marketing management, is",
+                options: ["Production", "Marketing", "Finance", "Accounting"],
+                correct: 1
+            },
+            {
+                question: "The first step in effective marketing management is",
+                options: ["Pricing the product", "Identifying customer needs", "Advertising", "Recruiting employees"],
+                correct: 1
+            },
+            {
+                question: "Marketing management helps in creating demand through",
+                options: ["Promotions and advertising", "Cost cutting", "Employee training", "Product maintenance"],
+                correct: 0
+            },
+            {
+                question: "Marketing management encourages companies to develop",
+                options: ["Outdated products", "New and innovative products", "Only cheap products", "Products with no packaging"],
+                correct: 1
+            },
+            {
+                question: "Efficient distribution in marketing ensures products reach",
+                options: ["Suppliers on time", "Customers at the right place and right time", "Government agencies", "Competitors"],
+                correct: 1
+            },
+            {
+                question: "Customer satisfaction and loyalty are achieved by",
+                options: ["Ignoring customer feedback", "Overcharging customers", "Providing value and good relationships", "Avoiding service after sales"],
+                correct: 2
+            },
+            {
+                question: "Marketing helps in facing competition by",
+                options: ["Copying competitors' products", "Studying the market and developing better strategies", "Ignoring customer needs", "Reducing product quality"],
+                correct: 1
+            },
+            {
+                question: "Which of the following is a contribution of marketing to the economy?",
+                options: ["Job creation and trade growth", "Reduction in innovation", "Lower employment", "Limiting product variety"],
+                correct: 0
+            },
+            {
+                question: "Marketing management helps in efficient use of resources by",
+                options: ["Focusing only on profitable markets", "Ignoring consumer feedback", "Using manpower randomly", "Producing more than required"],
+                correct: 0
+            },
+            {
+                question: "Brand image building through marketing means",
+                options: ["Creating a negative reputation", "Building a positive public perception", "Focusing only on pricing", "Avoiding advertisements"],
+                correct: 1
+            },
+            {
+                question: "The 7 Ps model was expanded from the original",
+                options: ["3 Ps", "4 Ps", "5 Ps", "6 Ps"],
+                correct: 1
+            },
+            {
+                question: "Which of the following is NOT part of the 7 Ps of marketing?",
+                options: ["Product", "People", "Promotion", "Partnership"],
+                correct: 3
+            },
+            {
+                question: "'Product' in marketing mix refers to",
+                options: ["Advertising methods", "Goods or services offered to customers", "Company profit goals", "Employee performance"],
+                correct: 1
+            },
+            {
+                question: "'Price' in the 7 Ps represents",
+                options: ["Company investment", "Amount customers pay for the product", "Employee salary", "Factory cost only"],
+                correct: 1
+            },
+            {
+                question: "'Place' in marketing refers to",
+                options: ["Location where products are stored only", "Distribution channels used to reach customers", "Only retail shops", "Manufacturing plants"],
+                correct: 1
+            },
+            {
+                question: "Which element of the 7 Ps involves advertising, sales promotion and public relations?",
+                options: ["Product", "Promotion", "Process", "People"],
+                correct: 1
+            },
+            {
+                question: "'People' in the marketing mix includes",
+                options: ["Only customers", "Employees, sales staff and service providers", "Only management", "Suppliers"],
+                correct: 1
+            },
+            {
+                question: "'Physical Evidence' in marketing refers to",
+                options: ["Tangible elements that represent service quality", "Company budget", "Human behavior", "Legal proof"],
+                correct: 0
+            },
+            {
+                question: "In marketing, \"needs\" are defined as",
+                options: ["Things that people desire for luxury", "Basic human requirements for survival and well-being", "Cultural preferences", "Marketing products sold by companies"],
+                correct: 1
+            },
+            {
+                question: "Which of the following is NOT a basic human need?",
+                options: ["Food", "Shelter", "Respect", "Television"],
+                correct: 3
+            },
+            {
+                question: "Wants are best described as",
+                options: ["The same for all humans", "Specific preferences influenced by culture and personality", "Completely independent of needs", "Fixed and unchanging"],
+                correct: 1
+            },
+            {
+                question: "When a person has both desire and ability to pay for a product, it is called",
+                options: ["Need", "Want", "Demand", "Expectation"],
+                correct: 2
+            },
+            {
+                question: "According to marketing principles, the starting point of marketing is",
+                options: ["The product", "The promotion", "Understanding customer needs", "The distribution channel"],
+                correct: 2
+            },
+            {
+                question: "A person feels hungry — this is an example of",
+                options: ["A want", "A demand", "A need", "A product"],
+                correct: 2
+            },
+            {
+                question: "A customer wanting to buy a pizza instead of home-cooked food shows",
+                options: ["A need", "A want", "A demand", "A desire"],
+                correct: 1
+            },
+            {
+                question: "When someone orders a Domino's pizza using their salary money, it becomes a",
+                options: ["Need", "Want", "Demand", "Preference"],
+                correct: 2
+            },
+            {
+                question: "Which statement correctly shows the relationship between the three?",
+                options: ["Demand -> Want -> Need", "Need -> Want -> Demand", "Want -> Demand -> Need", "Need -> Demand -> Want"],
+                correct: 1
+            },
+            {
+                question: "Marketing begins not with products but with",
+                options: ["Pricing", "Advertising", "Customer needs", "Profit"],
+                correct: 2
+            },
+            {
+                question: "A customer saying, \"I want a cheap mobile phone\", refers to",
+                options: ["Secret need", "Stated need", "Delight need", "Unstated need"],
+                correct: 1
+            },
+            {
+                question: "A customer actually requiring a durable, long-lasting mobile phone refers to a",
+                options: ["Real need", "Stated need", "Secret need", "Hidden want"],
+                correct: 0
+            },
+            {
+                question: "A customer expecting good after-sales service but not mentioning it shows",
+                options: ["Unstated need", "Stated need", "Real need", "Delight need"],
+                correct: 0
+            },
+            {
+                question: "Getting free accessories or surprise gifts with a product represents a",
+                options: ["Secret need", "Delight need", "Real need", "Stated need"],
+                correct: 1
+            },
+            {
+                question: "Buying a premium brand for status or recognition indicates a",
+                options: ["Secret need", "Real need", "Stated need", "Unstated need"],
+                correct: 0
+            },
+            {
+                question: "Understanding customer needs is the of marketing.",
+                options: ["End point", "Foundation", "Optional part", "Final step"],
+                correct: 1
+            },
+            {
+                question: "Identifying needs and wants helps companies in",
+                options: ["Guessing demand", "Developing products that meet real expectations", "Increasing production only", "Avoiding product innovation"],
+                correct: 1
+            },
+            {
+                question: "When marketers understand true customer needs, they can",
+                options: ["Reduce business risk", "Increase confusion", "Waste resources", "Ignore feedback"],
+                correct: 0
+            },
+            {
+                question: "Different customer groups with different needs and wants help in",
+                options: ["Advertising only", "Market segmentation and targeting", "Cost control", "Product packaging"],
+                correct: 1
+            },
+            {
+                question: "A company that meets customer needs better than competitors gains",
+                options: ["Customer dissatisfaction", "Competitive advantage", "Legal risk", "Market confusion"],
+                correct: 1
+            },
+            {
+                question: "In the smartphone market, the need is for",
+                options: ["A particular brand", "Communication and connectivity", "Entertainment only", "Brand recognition"],
+                correct: 1
+            },
+            {
+                question: "The want in the smartphone market example is",
+                options: ["Owning any phone", "A smartphone with camera and internet", "Having no phone", "Using a landline"],
+                correct: 1
+            },
+            {
+                question: "The demand in the smartphone example occurs when",
+                options: ["The customer has no money", "The customer purchases an iPhone or Samsung", "The customer just browses online", "The customer asks for product details"],
+                correct: 1
+            },
+            {
+                question: "The main difference between want and demand is",
+                options: ["Want has financial support; demand does not", "Demand has willingness and ability to pay; want may not", "Both are same", "Demand is emotional; want is practical"],
+                correct: 1
+            },
+            {
+                question: "Marketers study needs, wants and demands primarily to",
+                options: ["Produce what is easiest", "Force customers to buy", "Design products that satisfy real human requirements", "Focus only on profit"],
+                correct: 2
+            },
+            {
+                question: "Supply Chain Management (SCM) primarily involves",
+                options: ["Managing customer complaints and product returns.", "Coordinating and monitoring the flow of goods, services, and information from raw materials to final product delivery.", "Designing marketing strategies to boost product sales.", "Handling financial transactions and payroll management."],
+                correct: 1
+            },
+            {
+                question: "Logistics management",
+                options: ["increases costs and reduces customer satisfaction", "optimizes efficiency and enhances customer satisfaction, leading to revenue growth", "has no impact on revenue", "reduces inventory accuracy"],
+                correct: 1
+            },
+            {
+                question: "Supply chain management contributes to business success",
+                options: ["By increasing product prices.", "By delivering products on time, enhancing customer satisfaction, and boosting revenue.", "By decreasing product availability.", "By minimizing customer interactions."],
+                correct: 1
+            },
+            {
+                question: "is the primary goal of supply chain management (SCM)",
+                options: ["To maximize production costs", "To reduce customer satisfaction", "To deliver the right product at the right time, location and cost", "To decrease supplier relationships"],
+                correct: 2
+            },
+            {
+                question: "the main components involved in supply chain management.",
+                options: ["Procurement, inventory management, distribution and delivery", "Marketing, branding, and customer loyalty.", "Finance, accounting and tax management.", "Advertising, human resource management."],
+                correct: 0
+            },
+            {
+                question: "is the role of transportation in Supply Chain Management (SCM)",
+                options: ["Production optimization", "Demand forecasting", "Movement of goods from one location to another", "Procurement negotiation"],
+                correct: 2
+            },
+            {
+                question: "is the importance of warehousing in Supply Chain Management (SCM) by selecting its primary purpose:",
+                options: ["Reducing the need for inventory", "Storage and efficient management of inventory", "Eliminating transportation needs", "Only providing security for goods"],
+                correct: 1
+            },
+            {
+                question: "is the primary objective of Supply Chain Management",
+                options: ["Delivering the right product to the right place at the right time and cost", "Increasing warehousing costs", "Decreasing customer demand", "Reducing supplier involvement"],
+                correct: 0
+            },
+            {
+                question: "Sourcing relates to in supply Chain Management:",
+                options: ["focuses on customer satisfaction; production focuses on storage", "deals with selecting suppliers that provide the best combination of cost, quality, and reliability.", "involve transportation", "handles order fulfillment"],
+                correct: 1
+            },
+            {
+                question: "Choose the key component of logistics",
+                options: ["Supplier auditing", "Market research", "Delivery of goods to customers", "Production scheduling"],
+                correct: 2
+            },
+            {
+                question: "relates to the ERP systems on supply chain operations:",
+                options: ["Isolated data management", "Integrating functions such as procurement, inventory, and order processing", "Slower communication across departments", "Increased lead times"],
+                correct: 1
+            },
+            {
+                question: "is the role of predictive analytics in supply chain management:",
+                options: ["Eliminating the need for data-driven decision-making", "Increasing transportation costs", "Forecasting demand and anticipating supply chain disruptions", "Limiting the use of technology in logistics"],
+                correct: 2
+            },
+            {
+                question: "is a key advantage of IoT(Internet of Things) devices in logistics management:",
+                options: ["Reducing supply chain visibility", "Tracking the movement and condition of goods in real-time", "Increasing manual monitoring", "Limiting partner communication"],
+                correct: 1
+            },
+            {
+                question: "The primary focus of IT-enabled SCM is on",
+                options: ["Real-time communication and visibility", "Manual data entry", "Product marketing", "Product branding"],
+                correct: 0
+            },
+            {
+                question: "is one of the benefits of using IT in supply chain management.",
+                options: ["Increased inefficiencies", "Enhanced collaboration and data-driven decision-making", "Higher operational costs", "Reduced transparency"],
+                correct: 1
+            },
+            {
+                question: "is the significance of HRM to an organization:",
+                options: ["Limiting employee engagement", "Enhancing employee productivity and organizational culture", "Eliminating labor law compliance", "Only recruitment and dismissal"],
+                correct: 1
+            },
+            {
+                question: "is the role of training and development by selecting its key benefit for employees:",
+                options: ["Decreasing skills over time", "Increasing frustration", "Improving skills and knowledge for better performance", "Limiting exposure to new technologies"],
+                correct: 2
+            },
+            {
+                question: "is a key component of HRM related to employee assessment:",
+                options: ["Performance management", "Recruitment & selection", "Compensation & benefits", "Work-life balance initiatives"],
+                correct: 0
+            },
+            {
+                question: "Ethical considerations in HRM focus on",
+                options: ["Offering competitive salaries", "Adherence to legal and ethical standards", "Limiting employee concerns", "Increasing work-life conflicts"],
+                correct: 1
+            },
+            {
+                question: "HRM principles improve employee morale:",
+                options: ["Ignoring work-life balance", "Focusing only on compensation", "Promoting work-life balance initiatives", "Limiting development opportunities"],
+                correct: 2
+            },
+            {
+                question: "is the significance of HRM as a primary contributions to an organization:",
+                options: ["Limiting engagement initiatives", "Enhancing productivity and organizational culture", "Avoiding labor compliance", "Only handling terminations"],
+                correct: 1
+            },
+            {
+                question: "the role of training and development by selecting its key benefit for employees:",
+                options: ["Decreasing skill levels", "Increasing frustration", "Improving skills and knowledge", "Limiting exposure to technology"],
+                correct: 2
+            },
+            {
+                question: "is a key component of HRM related to employee assessment:",
+                options: ["Performance management", "Recruitment & selection", "Compensation & benefits", "Work-life balance"],
+                correct: 0
+            },
+            {
+                question: "is a principle which can help to improve employee morale:",
+                options: ["Ignoring work-life balance", "Focusing only on pay", "Promoting work-life balance initiatives", "Limiting development"],
+                correct: 2
+            },
+            {
+                question: "is the primary purpose of the \"Chalk Circle\" technique in the Toyota Production System?",
+                options: ["To train employees in drawing techniques", "To encourage managers to physically participate in production", "To develop observation skills for identifying inefficiencies and areas for improvement", "To mark safety zones on the shop floor"],
+                correct: 2
+            },
+            {
+                question: "leadership style that involves centralized decision-making:",
+                options: ["Democratic Leadership", "Transformational Leadership", "Laissez-Faire Leadership", "Autocratic Leadership"],
+                correct: 3
+            },
+            {
+                question: "leadership style is based on shared decision-making and participation:",
+                options: ["Autocratic Leadership", "Laissez-Faire Leadership", "Democratic Leadership", "Transformational Leadership"],
+                correct: 2
+            },
+            {
+                question: "style do leaders inspire and motivate their employees to achieve higher goals and visions",
+                options: ["Democratic Leadership", "Autocratic Leadership", "Laissez-Faire Leadership", "Transformational Leadership"],
+                correct: 3
+            },
+            {
+                question: "is the key feature of Laissez-Faire leadership:",
+                options: ["The leader makes all decisions", "Employees have the freedom to make decisions", "The leader supervises all actions closely", "The leader focuses on inspiring employees"],
+                correct: 1
+            },
+            {
+                question: "style fits an environment requiring strict control:",
+                options: ["Autocratic Leadership", "Transformational Leadership", "Democratic Leadership", "Laissez-Faire Leadership"],
+                correct: 0
+            },
+            {
+                question: "Supply Chain Management (SCM) mainly focuses on",
+                options: ["Only manufacturing products", "Managing and co-ordinating the flow of goods and services from supplier to customer", "Advertising and promotion only", "Human resource management"],
+                correct: 1
+            },
+            {
+                question: "Which of the following best describes a \"supply chain\"?",
+                options: ["Only the transport system of goods", "A network connecting suppliers, manufacturers, warehouses and retailers", "A financial accounting system", "A marketing strategy"],
+                correct: 1
+            },
+            {
+                question: "The main goal of SCM is to ensure",
+                options: ["Expensive products and limited availability", "Right product, right customer, right time, right cost", "Only local distribution", "Focus only on production"],
+                correct: 1
+            },
+            {
+                question: "In the supply chain of biscuits, the final stage is",
+                options: ["Milling wheat into flour", "Packaging in factories", "Selling to the consumer", "Storage in warehouse"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is NOT part of a supply chain?",
+                options: ["Supplier", "Manufacturer", "Warehouse", "Accountant"],
+                correct: 3
+            },
+            {
+                question: "Supply Chain Management involves",
+                options: ["Only production and manufacturing", "Planning, controlling and improving material and information flow", "Only transportation and packaging", "Advertising and promotion"],
+                correct: 1
+            },
+            {
+                question: "Which of the following is an important benefit of SCM?",
+                options: ["Increased cost and delays", "Reduced customer satisfaction", "Smooth flow of goods and reduced waste", "Ignoring supplier relationships"],
+                correct: 2
+            },
+            {
+                question: "Better co-ordination in SCM means",
+                options: ["Working in isolation", "Improved communication among suppliers, factories and dealers", "Reducing employee communication", "Focusing only on retailers"],
+                correct: 1
+            },
+            {
+                question: "Logistics Management is a part of",
+                options: ["Finance Management", "Supply Chain Management", "Marketing Management", "Human Resource Management"],
+                correct: 1
+            },
+            {
+                question: "The main focus of logistics management is",
+                options: ["Manufacturing new products", "Managing transportation, warehousing and distribution", "Creating advertisements", "Hiring employees"],
+                correct: 1
+            },
+            {
+                question: "When an online order is packed, shipped and delivered, it is part of",
+                options: ["Finance operations", "Marketing campaign", "Logistics management", "Accounting"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is NOT a major function of logistics management?",
+                options: ["Transportation", "Warehousing", "Order processing", "Advertising design"],
+                correct: 3
+            },
+            {
+                question: "Inventory control in logistics ensures",
+                options: ["No stock is kept", "The right quantity of goods is available when needed", "Overproduction of goods", "Only storing goods for a long time"],
+                correct: 1
+            },
+            {
+                question: "The main difference between SCM and Logistics is",
+                options: ["Logistics is broader than SCM", "SCM focuses on overall co-ordination, while logistics focuses on transport and storage", "SCM and logistics are unrelated", "SCM only deals with advertising"],
+                correct: 1
+            },
+            {
+                question: "In Samsung's example, logistics management is responsible for",
+                options: ["Designing mobile phones", "Advertising and sales promotions", "Moving finished phones from factory to customer", "Recruiting engineers"],
+                correct: 2
+            },
+            {
+                question: "Supply Chain Management (SCM) connects",
+                options: ["Only customers and retailers", "Only manufacturers and warehouses", "Suppliers, manufacturers, warehouses, distributors and customers", "Only producers and government agencies"],
+                correct: 2
+            },
+            {
+                question: "The main purpose of logistics management is to ensure",
+                options: ["Smooth financial transactions only", "Fast, safe and cost-effective movement of goods", "Recruitment of supply staff", "Designing new products"],
+                correct: 1
+            },
+            {
+                question: "A successful supply chain depends on",
+                options: ["Advertising and sales promotion", "Smooth flow of materials, information and money", "Reducing suppliers", "Closing warehouses"],
+                correct: 1
+            },
+            {
+                question: "The supply chain starts with",
+                options: ["Retailers", "Distributors", "Suppliers", "Customers"],
+                correct: 2
+            },
+            {
+                question: "Suppliers are important because they",
+                options: ["Manufacture finished goods", "Provide raw materials and components", "Sell products to customers directly", "Handle customer service"],
+                correct: 1
+            }
+        ];
+
+        // Test Variables
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let startTime;
+        let timerInterval;
+
+        // DOM Elements
+        const startScreen = document.getElementById('startScreen');
+        const testScreen = document.getElementById('testScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const showAnswersBtn = document.getElementById('showAnswersBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const currentQuestionSpan = document.getElementById('currentQuestion');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const progress = document.getElementById('progress');
+        const timer = document.getElementById('timer');
+
+        // Initialize the test
+        function initTest() {
+            totalQuestionsSpan.textContent = questions.length;
+            userAnswers = new Array(questions.length).fill(null);
+        }
+
+        // Start the test
+        function startTest() {
+            startScreen.style.display = 'none';
+            testScreen.style.display = 'block';
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            startTime = Date.now();
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Load first question
+            loadQuestion();
+        }
+
+        // Update timer
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            timer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Load question
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            questionText.textContent = question.question;
+            currentQuestionSpan.textContent = currentQuestionIndex + 1;
+            
+            // Update progress bar
+            const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progress.style.width = `${progressPercent}%`;
+            
+            // Clear options container
+            optionsContainer.innerHTML = '';
+            
+            // Create options
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.id = `option-${index}`;
+                input.name = 'answer';
+                input.value = index;
+                
+                // Check if this option was previously selected
+                if (userAnswers[currentQuestionIndex] === index) {
+                    input.checked = true;
+                    optionElement.classList.add('selected');
+                }
+                
+                const label = document.createElement('label');
+                label.htmlFor = `option-${index}`;
+                label.textContent = `${String.fromCharCode(97 + index)}. ${option}`;
+                
+                optionElement.appendChild(input);
+                optionElement.appendChild(label);
+                
+                // Add event listener to select option
+                optionElement.addEventListener('click', function() {
+                    selectOption(index);
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'block';
+            submitBtn.style.display = currentQuestionIndex === questions.length - 1 ? 'block' : 'none';
+        }
+
+        // Select an option
+        function selectOption(index) {
+            userAnswers[currentQuestionIndex] = index;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, i) => {
+                if (i === index) {
+                    option.classList.add('selected');
+                    option.querySelector('input').checked = true;
+                } else {
+                    option.classList.remove('selected');
+                    option.querySelector('input').checked = false;
+                }
+            });
+        }
+
+        // Navigate to next question
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        }
+
+        // Navigate to previous question
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        }
+
+        // Submit the test
+        function submitTest() {
+            clearInterval(timerInterval);
+            
+            // Calculate results
+            let correctCount = 0;
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].correct) {
+                    correctCount++;
+                }
+            }
+            
+            const wrongCount = questions.length - correctCount;
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            const timeTaken = timer.textContent;
+            
+            // Show results
+            testScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Update result UI
+            document.getElementById('totalQuestionsResult').textContent = questions.length;
+            document.getElementById('correctAnswers').textContent = correctCount;
+            document.getElementById('wrongAnswers').textContent = wrongCount;
+            document.getElementById('timeTaken').textContent = timeTaken;
+            document.getElementById('scoreText').textContent = `${percentage}%`;
+            document.querySelector('.score-circle').style.setProperty('--score-percent', `${percentage}%`);
+            
+            // Store results for answer display
+            window.testResults = {
+                userAnswers: userAnswers,
+                correctCount: correctCount,
+                percentage: percentage
+            };
+        }
+
+        // Show correct answers
+        function showAnswers() {
+            const answersContainer = document.getElementById('answersContainer');
+            const answersList = document.getElementById('answersList');
+            
+            if (answersContainer.style.display === 'block') {
+                answersContainer.style.display = 'none';
+                showAnswersBtn.innerHTML = '<i class="fas fa-check-circle"></i> Show Correct Answers';
+            } else {
+                answersContainer.style.display = 'block';
+                showAnswersBtn.innerHTML = '<i class="fas fa-times-circle"></i> Hide Correct Answers';
+                
+                // Clear previous answers
+                answersList.innerHTML = '';
+                
+                // Display answers
+                questions.forEach((question, index) => {
+                    const answerItem = document.createElement('div');
+                    answerItem.className = 'answer-item';
+                    
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'answer-question';
+                    questionDiv.textContent = `Q${index + 1}. ${question.question}`;
+                    
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'answer-options';
+                    
+                    question.options.forEach((option, optionIndex) => {
+                        const optionDiv = document.createElement('div');
+                        optionDiv.className = 'answer-option';
+                        optionDiv.textContent = `${String.fromCharCode(97 + optionIndex)}. ${option}`;
+                        
+                        if (optionIndex === question.correct) {
+                            optionDiv.classList.add('correct-answer');
+                            optionDiv.textContent += ' ✓ (Correct)';
+                        } else if (optionIndex === window.testResults.userAnswers[index]) {
+                            optionDiv.classList.add('incorrect-answer');
+                            optionDiv.textContent += ' ✗ (Your Answer)';
+                        }
+                        
+                        optionsDiv.appendChild(optionDiv);
+                    });
+                    
+                    answerItem.appendChild(questionDiv);
+                    answerItem.appendChild(optionsDiv);
+                    answersList.appendChild(answerItem);
+                });
+            }
+        }
+
+        // Retake test
+        function retakeTest() {
+            resultScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+            document.getElementById('answersContainer').style.display = 'none';
+            showAnswersBtn.innerHTML = '<i class="fas fa-check-circle"></i> Show Correct Answers';
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startTest);
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitTest);
+        showAnswersBtn.addEventListener('click', showAnswers);
+        retakeBtn.addEventListener('click', retakeTest);
+
+        // Initialize
+        initTest();
+    </script>
+</body>
+</html>
